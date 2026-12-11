@@ -123,7 +123,7 @@
     .deck-card {
       position: relative;
       aspect-ratio: 2 / 3;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       -webkit-mask-image: -webkit-radial-gradient(white, black);
       cursor: pointer;
@@ -145,8 +145,6 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
-      mix-blend-mode: darken;
-      filter: contrast(1.06) brightness(0.95);
     }
 
     /* 1箇所に集まった山札で切り混ぜる動き */
@@ -231,8 +229,6 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      mix-blend-mode: darken;
-      filter: contrast(1.06) brightness(0.95);
     }
 
     .card-front {
@@ -329,7 +325,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img id="modalBackImg" src="back.jpeg?v=8" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=9" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -348,7 +344,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg?v=8";
+    const BACK_IMAGE = "back.jpeg?v=9";
 
     const CARDS = [
       { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
