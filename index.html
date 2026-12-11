@@ -7,7 +7,6 @@
   <style>
     :root {
       --bg-top: #090b16;
-      --bg-bottom: #14182e;
       --gold: #d4af37;
       --gold-light: #f3e5ab;
       --gold-dim: rgba(212, 175, 55, 0.35);
@@ -29,7 +28,6 @@
       overflow-x: hidden;
     }
 
-    /* 背景のほのかな星屑 */
     body::before {
       content: "";
       position: fixed;
@@ -101,11 +99,11 @@
       transform: scale(0.96);
     }
 
-    /* 22枚並ぶグリッド */
+    /* 22枚並ぶグリッド（余計な枠線を消して1枚のカードらしく） */
     .deck-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      gap: 12px;
+      gap: 14px;
       padding: 8px;
       transition: opacity 0.3s ease;
     }
@@ -113,26 +111,24 @@
     @media (min-width: 600px) {
       .deck-grid {
         grid-template-columns: repeat(6, 1fr);
-        gap: 16px;
+        gap: 18px;
       }
     }
 
     .deck-card {
       position: relative;
       aspect-ratio: 2 / 3.45;
-      border-radius: 8px;
-      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
       overflow: hidden;
       cursor: pointer;
-      background: #0d1021;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, opacity 0.3s ease;
+      background: transparent;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, opacity 0.3s ease;
     }
 
     .deck-card:hover {
       transform: translateY(-8px) scale(1.04);
-      border-color: var(--gold-light);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85), 0 0 16px rgba(212, 175, 55, 0.5);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.9), 0 0 18px rgba(212, 175, 55, 0.35);
       z-index: 2;
     }
 
@@ -213,9 +209,8 @@
       -webkit-backface-visibility: hidden;
       border-radius: 14px;
       overflow: hidden;
-      border: 1.5px solid var(--gold);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 28px rgba(212, 175, 55, 0.35);
-      background: #0d1021;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.92), 0 0 26px rgba(212, 175, 55, 0.25);
+      background: transparent;
     }
 
     .card-face img {
@@ -313,7 +308,6 @@
     <main id="deckGrid" class="deck-grid" aria-label="22枚のタロットカード"></main>
   </div>
 
-  <!-- 選択したカードをめくるモーダル -->
   <div id="overlay" class="overlay" role="dialog" aria-modal="true">
     <div class="reveal-box">
       <div id="tapHint" class="tap-hint">カードをタップしてめくる</div>
@@ -448,7 +442,6 @@
 
       overlay.classList.add("active");
 
-      // 少し間を置いて自動でめくる（待たずにタップしてめくることも可能）
       setTimeout(() => {
         if (!isFlipped && overlay.classList.contains("active")) {
           revealCard();
@@ -489,7 +482,6 @@
     });
     shuffleBtn.addEventListener("click", shuffleDeck);
 
-    // 初期化
     currentDeck = buildShuffledDeck();
     renderDeck();
   </script>
