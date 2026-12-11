@@ -120,13 +120,15 @@
       }
     }
 
+    /* 画像比率(2:3)にピッタリ合わせて角丸を切り抜く */
     .deck-card {
       position: relative;
-      aspect-ratio: 2 / 3.45;
-      border-radius: 10px;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
       overflow: hidden;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
       cursor: pointer;
-      background: transparent;
+      background: #ffffff;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
       will-change: transform;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
@@ -141,22 +143,22 @@
     .deck-card img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
       pointer-events: none;
     }
 
-    /* シャッフル中の切り混ぜアニメーション */
-    @keyframes riffleMix {
-      0%   { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.05); }
-      25%  { transform: translate(calc(var(--tx) + var(--mix-x)), calc(var(--ty) - 10px)) rotate(calc(var(--rot) + var(--mix-r))); }
-      50%  { transform: translate(calc(var(--tx) - var(--mix-x)), calc(var(--ty) + 8px)) rotate(calc(var(--rot) - var(--mix-r))); }
-      75%  { transform: translate(calc(var(--tx) + var(--mix-x) * 0.6), calc(var(--ty) - 4px)) rotate(calc(var(--rot) + var(--mix-r) * 0.5)); }
-      100% { transform: translate(var(--tx), var(--ty)) rotate(0deg) scale(1.05); }
+    /* 1箇所に集まった山札で切り混ぜる動き */
+    @keyframes gatherShake {
+      0%   { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
+      20%  { transform: translate(calc(var(--tx) + var(--jit-x1)), calc(var(--ty) + var(--jit-y1))) rotate(calc(var(--rot) + 7deg)) scale(1.08); }
+      45%  { transform: translate(calc(var(--tx) + var(--jit-x2)), calc(var(--ty) + var(--jit-y2))) rotate(calc(var(--rot) - 8deg)) scale(1.04); }
+      70%  { transform: translate(calc(var(--tx) + var(--jit-x1) * -0.8), calc(var(--ty) + var(--jit-y1) * -0.8))) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
     }
 
-    .deck-card.mixing {
-      animation: riffleMix 0.55s ease-in-out;
+    .deck-card.shaking {
+      animation: gatherShake 0.52s ease-in-out;
     }
 
     /* 選択後のオーバーレイ＆3Dフリップ */
@@ -191,10 +193,10 @@
     }
 
     .flip-scene {
-      width: min(195px, 44vw);
-      aspect-ratio: 2 / 3.45;
+      width: min(210px, 46vw);
+      aspect-ratio: 2 / 3;
       perspective: 1200px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       cursor: pointer;
       flex-shrink: 0;
     }
@@ -216,16 +218,17 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 12px;
+      border-radius: 18px;
       overflow: hidden;
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.92), 0 0 22px rgba(212, 175, 55, 0.25);
-      background: transparent;
+      background: #ffffff;
     }
 
     .card-face img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
 
@@ -323,7 +326,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img id="modalBackImg" src="back.jpeg?v=4" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=6" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -342,7 +345,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg?v=4";
+    const BACK_IMAGE = "back.jpeg?v=6";
 
     const CARDS = [
       { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
@@ -488,46 +491,50 @@
       const cardEls = Array.from(deckGrid.querySelectorAll(".deck-card"));
       const gridRect = deckGrid.getBoundingClientRect();
       const centerX = gridRect.left + gridRect.width / 2;
-      const centerY = gridRect.top + Math.min(gridRect.height / 2, window.innerHeight * 0.35);
+      const centerY = gridRect.top + Math.min(gridRect.height / 2, window.innerHeight * 0.36);
 
       cardEls.forEach((el, idx) => {
         const rect = el.getBoundingClientRect();
         const elCenterX = rect.left + rect.width / 2;
         const elCenterY = rect.top + rect.height / 2;
-        const tx = centerX - elCenterX + (Math.random() * 14 - 7);
-        const ty = centerY - elCenterY + (Math.random() * 14 - 7);
-        const rot = (Math.random() * 24 - 12).toFixed(1) + "deg";
-        const mixX = ((idx % 2 === 0 ? 1 : -1) * (32 + Math.random() * 24)).toFixed(0) + "px";
-        const mixR = ((idx % 2 === 0 ? 1 : -1) * (8 + Math.random() * 8)).toFixed(1) + "deg";
+        const tx = centerX - elCenterX;
+        const ty = centerY - elCenterY;
+        const rot = ((idx % 5) - 2) * 3;
+        const jitX1 = ((idx % 2 === 0 ? 1 : -1) * 14).toFixed(0) + "px";
+        const jitY1 = (((idx % 3) - 1) * 8).toFixed(0) + "px";
+        const jitX2 = ((idx % 2 === 0 ? -1 : 1) * 16).toFixed(0) + "px";
+        const jitY2 = (((idx % 2) * 2 - 1) * 9).toFixed(0) + "px";
 
         el.style.setProperty("--tx", `${tx.toFixed(1)}px`);
         el.style.setProperty("--ty", `${ty.toFixed(1)}px`);
-        el.style.setProperty("--rot", rot);
-        el.style.setProperty("--mix-x", mixX);
-        el.style.setProperty("--mix-r", mixR);
+        el.style.setProperty("--rot", `${rot}deg`);
+        el.style.setProperty("--jit-x1", jitX1);
+        el.style.setProperty("--jit-y1", jitY1);
+        el.style.setProperty("--jit-x2", jitX2);
+        el.style.setProperty("--jit-y2", jitY2);
         el.style.zIndex = String(10 + idx);
-        el.style.transition = `transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1) ${idx * 10}ms`;
-        el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot}) scale(1.05)`;
+        el.style.transition = `transform 0.38s cubic-bezier(0.32, 1.25, 0.55, 1) ${idx * 8}ms`;
+        el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot}deg) scale(1.06)`;
       });
 
       setTimeout(() => {
-        cardEls.forEach((el) => el.classList.add("mixing"));
-      }, 520);
+        cardEls.forEach((el) => el.classList.add("shaking"));
+      }, 460);
 
       setTimeout(() => {
         currentDeck = buildShuffledDeck();
         cardEls.forEach((el, idx) => {
-          el.classList.remove("mixing");
-          el.style.transition = `transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 14}ms`;
+          el.classList.remove("shaking");
+          el.style.transition = `transform 0.48s cubic-bezier(0.16, 1, 0.3, 1) ${idx * 12}ms`;
           el.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
         });
-      }, 1100);
+      }, 1020);
 
       setTimeout(() => {
         renderDeck();
         isShuffling = false;
         shuffleBtn.disabled = false;
-      }, 1750);
+      }, 1720);
     }
 
     flipScene.addEventListener("click", revealCard);
