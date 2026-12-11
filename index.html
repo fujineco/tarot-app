@@ -77,35 +77,40 @@
     }
 
     button {
-      padding: 10px 22px;
+      padding: 10px 24px;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       letter-spacing: 0.08em;
       color: var(--gold-light);
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.24), rgba(212, 175, 55, 0.08));
       border: 1px solid var(--gold);
       border-radius: 999px;
       cursor: pointer;
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(212, 175, 55, 0.15);
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease, opacity 0.2s ease;
     }
 
-    button:hover {
-      background: linear-gradient(180deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.15));
-      box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+    button:hover:not(:disabled) {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.36), rgba(212, 175, 55, 0.16));
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.45);
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
     }
 
     /* 22枚並ぶグリッド */
     .deck-grid {
+      position: relative;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
       gap: 14px;
       padding: 6px;
-      transition: opacity 0.3s ease;
     }
 
     @media (min-width: 600px) {
@@ -123,13 +128,14 @@
       cursor: pointer;
       background: transparent;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
     }
 
     .deck-card:hover {
-      transform: translateY(-6px) scale(1.03);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.9), 0 0 18px rgba(212, 175, 55, 0.35);
-      z-index: 2;
+      transform: translateY(-7px) scale(1.04);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.9), 0 0 18px rgba(212, 175, 55, 0.4);
+      z-index: 5;
     }
 
     .deck-card img {
@@ -137,18 +143,20 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      pointer-events: none;
     }
 
-    /* シャッフル演出 */
-    .deck-grid.shuffling .deck-card {
-      animation: shuffleCard 0.65s ease-in-out;
+    /* シャッフル中の切り混ぜアニメーション */
+    @keyframes riffleMix {
+      0%   { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.05); }
+      25%  { transform: translate(calc(var(--tx) + var(--mix-x)), calc(var(--ty) - 10px)) rotate(calc(var(--rot) + var(--mix-r))); }
+      50%  { transform: translate(calc(var(--tx) - var(--mix-x)), calc(var(--ty) + 8px)) rotate(calc(var(--rot) - var(--mix-r))); }
+      75%  { transform: translate(calc(var(--tx) + var(--mix-x) * 0.6), calc(var(--ty) - 4px)) rotate(calc(var(--rot) + var(--mix-r) * 0.5)); }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(0deg) scale(1.05); }
     }
 
-    @keyframes shuffleCard {
-      0%   { transform: scale(1) rotate(0deg); opacity: 1; }
-      45%  { transform: scale(0.86) rotate(-6deg); opacity: 0.45; }
-      75%  { transform: scale(1.03) rotate(4deg); opacity: 0.85; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    .deck-card.mixing {
+      animation: riffleMix 0.55s ease-in-out;
     }
 
     /* 選択後のオーバーレイ＆3Dフリップ */
@@ -315,7 +323,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img src="back.jpeg" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=4" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -334,7 +342,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg";
+    const BACK_IMAGE = "back.jpeg?v=4";
 
     const CARDS = [
       { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
@@ -366,6 +374,7 @@
     const overlay = document.getElementById("overlay");
     const flipScene = document.getElementById("flipScene");
     const flipCard = document.getElementById("flipCard");
+    const modalBackImg = document.getElementById("modalBackImg");
     const frontImg = document.getElementById("frontImg");
     const tapHint = document.getElementById("tapHint");
     const resultPanel = document.getElementById("resultPanel");
@@ -375,10 +384,13 @@
     const fallbackNote = document.getElementById("fallbackNote");
     const closeBtn = document.getElementById("closeBtn");
 
+    modalBackImg.src = BACK_IMAGE;
+
     let currentDeck = [];
     let selectedCard = null;
     let selectedReversed = false;
     let isFlipped = false;
+    let isShuffling = false;
 
     function buildShuffledDeck() {
       const list = CARDS.map((card) => ({
@@ -406,9 +418,11 @@
         img.alt = "タロットカード裏面";
         btn.appendChild(img);
 
-        btn.addEventListener("click", () => selectCard(item));
+        btn.addEventListener("click", () => {
+          if (!isShuffling) selectCard(item);
+        });
         btn.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if ((e.key === "Enter" || e.key === " ") && !isShuffling) {
             e.preventDefault();
             selectCard(item);
           }
@@ -467,13 +481,53 @@
     }
 
     function shuffleDeck() {
-      deckGrid.classList.remove("shuffling");
-      void deckGrid.offsetWidth;
-      deckGrid.classList.add("shuffling");
+      if (isShuffling) return;
+      isShuffling = true;
+      shuffleBtn.disabled = true;
+
+      const cardEls = Array.from(deckGrid.querySelectorAll(".deck-card"));
+      const gridRect = deckGrid.getBoundingClientRect();
+      const centerX = gridRect.left + gridRect.width / 2;
+      const centerY = gridRect.top + Math.min(gridRect.height / 2, window.innerHeight * 0.35);
+
+      cardEls.forEach((el, idx) => {
+        const rect = el.getBoundingClientRect();
+        const elCenterX = rect.left + rect.width / 2;
+        const elCenterY = rect.top + rect.height / 2;
+        const tx = centerX - elCenterX + (Math.random() * 14 - 7);
+        const ty = centerY - elCenterY + (Math.random() * 14 - 7);
+        const rot = (Math.random() * 24 - 12).toFixed(1) + "deg";
+        const mixX = ((idx % 2 === 0 ? 1 : -1) * (32 + Math.random() * 24)).toFixed(0) + "px";
+        const mixR = ((idx % 2 === 0 ? 1 : -1) * (8 + Math.random() * 8)).toFixed(1) + "deg";
+
+        el.style.setProperty("--tx", `${tx.toFixed(1)}px`);
+        el.style.setProperty("--ty", `${ty.toFixed(1)}px`);
+        el.style.setProperty("--rot", rot);
+        el.style.setProperty("--mix-x", mixX);
+        el.style.setProperty("--mix-r", mixR);
+        el.style.zIndex = String(10 + idx);
+        el.style.transition = `transform 0.42s cubic-bezier(0.34, 1.3, 0.64, 1) ${idx * 10}ms`;
+        el.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${rot}) scale(1.05)`;
+      });
+
+      setTimeout(() => {
+        cardEls.forEach((el) => el.classList.add("mixing"));
+      }, 520);
+
       setTimeout(() => {
         currentDeck = buildShuffledDeck();
+        cardEls.forEach((el, idx) => {
+          el.classList.remove("mixing");
+          el.style.transition = `transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) ${idx * 14}ms`;
+          el.style.transform = "translate(0px, 0px) rotate(0deg) scale(1)";
+        });
+      }, 1100);
+
+      setTimeout(() => {
         renderDeck();
-      }, 280);
+        isShuffling = false;
+        shuffleBtn.disabled = false;
+      }, 1750);
     }
 
     flipScene.addEventListener("click", revealCard);
