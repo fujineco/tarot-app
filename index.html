@@ -6,205 +6,492 @@
   <title>ふじねこタロット</title>
   <style>
     :root {
-      --bg: #f8f7f4;
-      --card-bg: #ffffff;
-      --ink: #1e1e1e;
-      --muted: #666666;
-      --line: #dddddd;
-      --accent: #2b2b2b;
+      --bg-top: #090b16;
+      --bg-bottom: #14182e;
+      --gold: #d4af37;
+      --gold-light: #f3e5ab;
+      --gold-dim: rgba(212, 175, 55, 0.35);
+      --text: #f5f3eb;
+      --muted: #a6a8bd;
+      --panel: rgba(15, 19, 38, 0.92);
     }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
-      padding: 24px 16px 48px;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-      background: var(--bg);
-      color: var(--ink);
+      min-height: 100vh;
+      padding: 24px 14px 60px;
+      font-family: "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+      background: radial-gradient(circle at 50% 0%, #1d2342 0%, var(--bg-top) 65%, #05060c 100%);
+      color: var(--text);
       text-align: center;
+      overflow-x: hidden;
     }
+
+    /* 背景のほのかな星屑 */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, rgba(255, 248, 220, 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 75% 15%, rgba(212, 175, 55, 0.8), transparent),
+        radial-gradient(1px 1px at 40% 60%, rgba(255, 255, 255, 0.5), transparent),
+        radial-gradient(1.5px 1.5px at 85% 70%, rgba(243, 229, 171, 0.7), transparent),
+        radial-gradient(1px 1px at 20% 85%, rgba(255, 255, 255, 0.6), transparent);
+      background-size: 260px 260px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 20px;
+    }
+
     h1 {
-      margin: 0 0 8px;
-      font-size: 1.5rem;
-      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      letter-spacing: 0.14em;
+      color: var(--gold-light);
+      text-shadow: 0 0 18px rgba(212, 175, 55, 0.45);
     }
-    .sub {
-      margin: 0 0 20px;
+
+    .subtitle {
+      margin: 0 0 18px;
       font-size: 0.9rem;
       color: var(--muted);
+      letter-spacing: 0.08em;
     }
+
     .controls {
       display: flex;
-      flex-wrap: wrap;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 24px;
     }
+
     button {
-      padding: 12px 20px;
+      padding: 11px 24px;
+      font-family: inherit;
       font-size: 0.95rem;
-      font-weight: 600;
-      border: 1px solid var(--accent);
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.22), rgba(212, 175, 55, 0.08));
+      border: 1px solid var(--gold);
       border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
       cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(212, 175, 55, 0.15);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
-    button.secondary {
-      background: #ffffff;
-      color: var(--accent);
+
+    button:hover {
+      background: linear-gradient(180deg, rgba(212, 175, 55, 0.35), rgba(212, 175, 55, 0.15));
+      box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
     }
+
     button:active {
-      transform: scale(0.98);
+      transform: scale(0.96);
     }
-    .stage {
-      max-width: 420px;
-      margin: 0 auto 24px;
-      background: var(--card-bg);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
+
+    /* 22枚並ぶグリッド */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 12px;
+      padding: 8px;
+      transition: opacity 0.3s ease;
     }
-    .card-frame {
-      width: 240px;
-      aspect-ratio: 2 / 3.5;
-      margin: 0 auto 16px;
-      border-radius: 12px;
+
+    @media (min-width: 600px) {
+      .deck-grid {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+      }
+    }
+
+    .deck-card {
+      position: relative;
+      aspect-ratio: 2 / 3.45;
+      border-radius: 8px;
+      border: 1px solid var(--gold-dim);
       overflow: hidden;
-      border: 1px solid var(--line);
-      background: #f0efe9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      cursor: pointer;
+      background: #0d1021;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease, opacity 0.3s ease;
     }
-    .card-frame img {
+
+    .deck-card:hover {
+      transform: translateY(-8px) scale(1.04);
+      border-color: var(--gold-light);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.85), 0 0 16px rgba(212, 175, 55, 0.5);
+      z-index: 2;
+    }
+
+    .deck-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.25s ease;
+      display: block;
     }
-    .card-frame img.reversed {
+
+    /* シャッフル演出 */
+    .deck-grid.shuffling .deck-card {
+      animation: shuffleCard 0.65s ease-in-out;
+    }
+
+    @keyframes shuffleCard {
+      0%   { transform: scale(1) rotate(0deg); opacity: 1; }
+      45%  { transform: scale(0.86) rotate(-6deg); opacity: 0.45; }
+      75%  { transform: scale(1.03) rotate(4deg); opacity: 0.85; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    /* 選択後のオーバーレイ＆3Dフリップ */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 6, 14, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      overflow-y: auto;
+    }
+
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reveal-box {
+      width: 100%;
+      max-width: 420px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .flip-scene {
+      width: 230px;
+      aspect-ratio: 2 / 3.45;
+      perspective: 1200px;
+      margin-bottom: 18px;
+      cursor: pointer;
+    }
+
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.9), 0 0 28px rgba(212, 175, 55, 0.35);
+      background: #0d1021;
+    }
+
+    .card-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-front {
+      transform: rotateY(180deg);
+    }
+
+    .card-front img.reversed {
       transform: rotate(180deg);
     }
-    .card-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin: 0 0 6px;
-    }
-    .orientation {
-      display: inline-block;
+
+    .tap-hint {
       font-size: 0.85rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #efefef;
-      margin-bottom: 10px;
+      color: var(--gold-light);
+      margin-bottom: 12px;
+      letter-spacing: 0.08em;
+      min-height: 1.2em;
     }
-    .meaning {
+
+    .result-panel {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease 0.4s, transform 0.45s ease 0.4s;
+    }
+
+    .result-panel.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-title {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+    }
+
+    .result-badge {
+      display: inline-block;
+      padding: 3px 12px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+      letter-spacing: 0.1em;
+      border-radius: 999px;
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      background: rgba(212, 175, 55, 0.12);
+    }
+
+    .result-badge.reversed {
+      border-color: #c97b84;
+      color: #f4b8bf;
+      background: rgba(201, 123, 132, 0.15);
+    }
+
+    .result-meaning {
+      margin: 0 0 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
       font-size: 0.95rem;
-      line-height: 1.65;
-      margin: 0;
+      line-height: 1.7;
+      color: var(--text);
       text-align: left;
     }
+
     .fallback-note {
-      margin-top: 10px;
-      font-size: 0.8rem;
-      color: #a33;
+      margin: 0 0 12px;
+      font-size: 0.78rem;
+      color: #f4a4a4;
       text-align: left;
     }
   </style>
 </head>
 <body>
-  <h1>ふじねこタロット</h1>
-  <p class="sub">大アルカナ22枚</p>
+  <div class="container">
+    <header>
+      <h1>✦ ふじねこタロット ✦</h1>
+      <p class="subtitle">心を静めて、気になるカードを1枚選んでください</p>
+      <div class="controls">
+        <button id="shuffleBtn" type="button">✦ カードをシャッフル ✦</button>
+      </div>
+    </header>
 
-  <div class="controls">
-    <button id="drawBtn" type="button">1枚引く</button>
-    <button id="backBtn" class="secondary" type="button">裏面に戻す</button>
+    <main id="deckGrid" class="deck-grid" aria-label="22枚のタロットカード"></main>
   </div>
 
-  <div class="stage">
-    <div class="card-frame">
-      <img id="cardImg" src="back.jpeg" alt="タロットカード" />
+  <!-- 選択したカードをめくるモーダル -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="reveal-box">
+      <div id="tapHint" class="tap-hint">カードをタップしてめくる</div>
+      <div id="flipScene" class="flip-scene">
+        <div id="flipCard" class="flip-card">
+          <div class="card-face card-back">
+            <img src="back.jpeg" alt="カード裏面" />
+          </div>
+          <div class="card-face card-front">
+            <img id="frontImg" src="" alt="選ばれたタロットカード" />
+          </div>
+        </div>
+      </div>
+
+      <div id="resultPanel" class="result-panel">
+        <h2 id="resultTitle" class="result-title"></h2>
+        <div id="resultBadge" class="result-badge"></div>
+        <p id="resultMeaning" class="result-meaning"></p>
+        <p id="fallbackNote" class="fallback-note"></p>
+        <button id="closeBtn" type="button">もう一度選ぶ</button>
+      </div>
     </div>
-    <p id="cardTitle" class="card-title">カードを引いてね</p>
-    <div id="orientationBadge" class="orientation" style="display:none;"></div>
-    <p id="cardMeaning" class="meaning">ボタンを押すと大アルカナから1枚引かれます。正位置・逆位置もランダムで出ます。</p>
-    <p id="fallbackNote" class="fallback-note"></p>
   </div>
 
   <script>
     const BACK_IMAGE = "back.jpeg";
 
     const CARDS = [
-      { no: 0,  name: "0. 愚者",         file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。", reversed: "無計画、不注意、落ち着きのなさ。" },
-      { no: 1,  name: "1. 魔術師",       file: "01-magician.jpeg",         upright: "創造、スタート、手腕、可能性。", reversed: "迷い、空回り、準備不足。" },
-      { no: 2,  name: "2. 女教皇",       file: "02-high-priestess.png",    upright: "直感、知性、静けさ、内省。", reversed: "神経過敏、冷淡、表面的な判断。" },
-      { no: 3,  name: "3. 女帝",         file: "03-empress.jpeg",          upright: "豊かさ、愛情、育成、満たされる感覚。", reversed: "過保護、甘え、停滞。" },
-      { no: 4,  name: "4. 皇帝",         file: "04-emperor.jpeg",          upright: "安定、統率力、責任感、現実的な行動。", reversed: "頑固、支配的、空回り。" },
-      { no: 5,  name: "5. 法王",         file: "05-hierophant.jpeg",       upright: "助言、信頼、伝統、学び。", reversed: "形骸化、押し付け、疑念。" },
-      { no: 6,  name: "6. 恋人",         file: "06-lovers.jpeg",           upright: "選択、調和、ときめき、縁。", reversed: "優柔不断、すれ違い、迷い。" },
-      { no: 7,  name: "7. 戦車",         file: "07-chariot.jpeg",          upright: "前進、勝利、突破力、勢い。", reversed: "暴走、焦り、方向性のズレ。" },
-      { no: 8,  name: "8. 力",           file: "08-strength.jpeg",         upright: "内なる強さ、優しさ、粘り強さ。", reversed: "気力不足、弱気、焦燥。" },
-      { no: 9,  name: "9. 隠者",         file: "09-hermit.jpeg",           upright: "探求、ひとり時間、慎重さ、答えを探す。", reversed: "孤立、閉鎖的、考えすぎ。" },
-      { no: 10, name: "10. 運命の輪",    file: "10-wheel-of-fortune.jpeg", upright: "転機、チャンス、流れの変化、タイミング。", reversed: "タイミング悪化、停滞、予想外。" },
-      { no: 11, name: "11. 正義",        file: "11-justice.jpeg",          upright: "バランス、公平、判断、誠実さ。", reversed: "偏り、不均衡、決断の先延ばし。" },
-      { no: 12, name: "12. 吊るされた男", file: "12-hanged-man.jpeg",      upright: "視点の転換、待つ時間、受け入れること。", reversed: "報われない努力、身動きが取れない、執着。" },
-      { no: 13, name: "13. 死神",        file: "13-death.jpeg",            upright: "区切り、手放し、新しいサイクル。", reversed: "未練、変化への抵抗、引きずり。" },
-      { no: 14, name: "14. 節制",        file: "14-temperance.png",        upright: "調整、穏やかさ、自然体、融合。", reversed: "アンバランス、極端、ペース乱れ。" },
-      { no: 15, name: "15. 悪魔",        file: "15-devil.png",             upright: "執着、誘惑、抜け出しにくさ、欲望。", reversed: "解放、気づき、断ち切る力。" },
-      { no: 16, name: "16. 塔",          file: "16-tower.jpeg",            upright: "急展開、衝撃、価値観の崩壊と再構築。", reversed: "じわじわ来る変化、回避、恐れ。" },
-      { no: 17, name: "17. 星",          file: "17-star.png",              upright: "希望、ひらめき、癒やし、明るい見通し。", reversed: "悲観、理想が高すぎる、気落ち。" },
-      { no: 18, name: "18. 月",          file: "18-moon.png",              upright: "不安、曖昧さ、夢、心の揺れ。", reversed: "霧が晴れる、誤解が解ける、現実直視。" },
-      { no: 19, name: "19. 太陽",        file: "19-sun.png",               upright: "成功、元気、祝福、はっきりした答え。", reversed: "エネルギー切れ、照れ、少し曇り。" },
-      { no: 20, name: "20. 審判",        file: "20-judgment.png",          upright: "復活、目覚め、再評価、知らせ。", reversed: "後悔、決断できない、停滞。" },
-      { no: 21, name: "21. 世界",        file: "21-world.png",             upright: "完成、達成、一体感、ひと段落。", reversed: "あと一歩、未完、枠を広げる段階。" }
+      { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
+      { no: 1,  name: "1. 魔術師",        file: "01-magician.jpeg",         upright: "創造、スタート、手腕、可能性。必要な道具はすでにあなたの手の中に揃っています。", reversed: "迷い、空回り、準備不足。焦らず一番大切なひとつに集中してみましょう。" },
+      { no: 2,  name: "2. 女教皇",        file: "02-high-priestess.png",    upright: "直感、知性、静けさ、内省。静かな時間の中で、心の奥の声が答えを教えてくれます。", reversed: "神経過敏、冷淡、表面的な判断。頭で考えすぎず、少し心を休ませてあげて。" },
+      { no: 3,  name: "3. 女帝",          file: "03-empress.jpeg",          upright: "豊かさ、愛情、育成、満たされる感覚。心地よさや楽しさを味わうほど運気が育ちます。", reversed: "過保護、甘え、停滞。自分のことも周りのことも、少し肩の力を抜いて見守ろう。" },
+      { no: 4,  name: "4. 皇帝",          file: "04-emperor.jpeg",          upright: "安定、統率力、責任感、現実的な行動。しっかり土台を固めて着実に形にできるとき。", reversed: "頑固、支配的、空回り。ルールに縛られすぎず、柔軟な視点を取り入れてみて。" },
+      { no: 5,  name: "5. 法王",          file: "05-hierophant.jpeg",       upright: "助言、信頼、伝統、学び。信頼できる人の言葉や先人の知恵が大きなヒントになります。", reversed: "形骸化、押し付け、疑念。世間の「普通」よりも、自分が納得できるかを大切に。" },
+      { no: 6,  name: "6. 恋人",          file: "06-lovers.jpeg",           upright: "選択、調和、ときめき、縁。心がワクワクする方を選ぶことで良い流れが生まれます。", reversed: "優柔不断、すれ違い、迷い。本当に大切にしたい本音はどれか、ゆっくり見つめよう。" },
+      { no: 7,  name: "7. 戦車",          file: "07-chariot.jpeg",          upright: "前進、勝利、突破力、勢い。迷いを振り切って一気に駆け抜けるチャンスです。", reversed: "暴走、焦り、方向性のズレ。スピードを少し落として、行き先を再確認しよう。" },
+      { no: 8,  name: "8. 力",            file: "08-strength.jpeg",         upright: "内なる強さ、優しさ、粘り強さ。力づくではなく、穏やかな包容力で乗り越えられます。", reversed: "気力不足、弱気、焦燥。まずは自分をいたわり、小さな自信を積み重ねて。" },
+      { no: 9,  name: "9. 隠者",          file: "09-hermit.jpeg",           upright: "探求、ひとり時間、慎重さ、答えを探す。静かに自分の内面と向き合うことで光が見えます。", reversed: "孤立、閉鎖的、考えすぎ。ひとりで抱え込みすぎず、外の空気にも触れてみて。" },
+      { no: 10, name: "10. 運命の輪",     file: "10-wheel-of-fortune.jpeg", upright: "転機、チャンス、流れの変化、タイミング。幸運な巡り合わせに軽やかに乗るときです。", reversed: "タイミング悪化、停滞、予想外。無理に動かそうとせず、次の波が来るのを待とう。" },
+      { no: 11, name: "11. 正義",         file: "11-justice.jpeg",          upright: "バランス、公平、判断、誠実さ。冷静でフェアな視点が、納得のいく答えを導きます。", reversed: "偏り、不均衡、決断の先延ばし。どちらかに傾きすぎていないか整えてみよう。" },
+      { no: 12, name: "12. 吊るされた男", file: "12-hanged-man.jpeg",       upright: "視点の転換、待つ時間、受け入れること。見方を少し変えるだけで新しい意味が見えてきます。", reversed: "報われない努力、身動きが取れない、執着。無理な我慢を手放すと楽になります。" },
+      { no: 13, name: "13. 死神",         file: "13-death.jpeg",            upright: "区切り、手放し、新しいサイクル。古い役割を終えることで、新しい扉が開きます。", reversed: "未練、変化への抵抗、引きずり。終わったことを受け入れると、次の一歩が軽くなります。" },
+      { no: 14, name: "14. 節制",         file: "14-temperance.png",        upright: "調整、穏やかさ、自然体、融合。異なる要素が心地よく混ざり合い、ちょうど良い均衡が取れます。", reversed: "アンバランス、極端、ペース乱れ。生活や気持ちのリズムをゆっくり整えよう。" },
+      { no: 15, name: "15. 悪魔",         file: "15-devil.png",             upright: "執着、誘惑、抜け出しにくさ、欲望。つい手放せない習慣や思い込みに気づくサインです。", reversed: "解放、気づき、断ち切る力。自分を縛っていたものから自由になるタイミングです。" },
+      { no: 16, name: "16. 塔",           file: "16-tower.jpeg",            upright: "急展開、衝撃、価値観の崩壊と再構築。思いがけない変化が、結果的に風通しを良くしてくれます。", reversed: "じわじわ来る変化、回避、恐れ。小さな違和感のうちに整えておくと安心です。" },
+      { no: 17, name: "17. 星",           file: "17-star.png",              upright: "希望、ひらめき、癒やし、明るい見通し。澄んだ夜空の星のように、理想への道筋が輝きます。", reversed: "悲観、理想が高すぎる、気落ち。遠くの星だけでなく、足元の小さな光にも目を向けて。" },
+      { no: 18, name: "18. 月",           file: "18-moon.png",              upright: "不安、曖昧さ、夢、心の揺れ。まだ全貌が見えない時期なので、直感と休息を大切に。", reversed: "霧が晴れる、誤解が解ける、現実直視。少しずつ状況がクリアになり、安心感が戻ります。" },
+      { no: 19, name: "19. 太陽",         file: "19-sun.png",               upright: "成功、元気、祝福、はっきりした答え。無邪気な笑顔とエネルギーがすべてを明るく照らします。", reversed: "エネルギー切れ、照れ、少し曇り。無理に明るく振る舞わず、しっかり充電しよう。" },
+      { no: 20, name: "20. 審判",         file: "20-judgment.png",          upright: "復活、目覚め、再評価、知らせ。これまでの経験がつながり、嬉しい再スタートが切れます。", reversed: "後悔、決断できない、停滞。過去の自分にこだわりすぎず、今の気持ちを信じて。" },
+      { no: 21, name: "21. 世界",         file: "21-world.png",             upright: "完成、達成、一体感、ひと段落。ひとつの物語が見事に実を結び、満たされるときです。", reversed: "あと一歩、未完、枠を広げる段階。仕上げのひと手間を加えると、さらに納得いく形になります。" }
     ];
 
-    const cardImg = document.getElementById("cardImg");
-    const cardTitle = document.getElementById("cardTitle");
-    const orientationBadge = document.getElementById("orientationBadge");
-    const cardMeaning = document.getElementById("cardMeaning");
+    const deckGrid = document.getElementById("deckGrid");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const overlay = document.getElementById("overlay");
+    const flipScene = document.getElementById("flipScene");
+    const flipCard = document.getElementById("flipCard");
+    const frontImg = document.getElementById("frontImg");
+    const tapHint = document.getElementById("tapHint");
+    const resultPanel = document.getElementById("resultPanel");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultBadge = document.getElementById("resultBadge");
+    const resultMeaning = document.getElementById("resultMeaning");
     const fallbackNote = document.getElementById("fallbackNote");
-    const drawBtn = document.getElementById("drawBtn");
-    const backBtn = document.getElementById("backBtn");
+    const closeBtn = document.getElementById("closeBtn");
 
-    function showBack() {
-      cardImg.classList.remove("reversed");
-      cardImg.onerror = () => {
-        fallbackNote.textContent = `※ 裏面画像「${BACK_IMAGE}」が見つかりません。GitHubのファイル名（.jpeg か .jpg か）を確認してね。`;
-        cardImg.onerror = null;
-      };
-      cardImg.src = BACK_IMAGE;
-      cardImg.alt = "カード裏面";
-      cardTitle.textContent = "カードを引いてね";
-      orientationBadge.style.display = "none";
-      cardMeaning.textContent = "「1枚引く」を押すと、大アルカナから1枚引かれます。";
-      fallbackNote.textContent = "";
+    let currentDeck = [];
+    let selectedCard = null;
+    let selectedReversed = false;
+    let isFlipped = false;
+
+    function buildShuffledDeck() {
+      const list = CARDS.map((card) => ({
+        card,
+        isReversed: Math.random() < 0.5
+      }));
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
     }
 
-    function drawCard() {
-      const idx = Math.floor(Math.random() * CARDS.length);
-      const card = CARDS[idx];
-      const isReversed = Math.random() < 0.5;
+    function renderDeck() {
+      deckGrid.innerHTML = "";
+      currentDeck.forEach((item, index) => {
+        const btn = document.createElement("div");
+        btn.className = "deck-card";
+        btn.setAttribute("role", "button");
+        btn.setAttribute("tabindex", "0");
+        btn.setAttribute("aria-label", `${index + 1}枚目のカードを選ぶ`);
 
-      fallbackNote.textContent = "";
-      cardImg.onerror = () => {
-        fallbackNote.textContent = `※ 画像「${card.file}」が見つかりません。拡張子（.jpeg / .jpg / .png）がGitHub上のファイル名と一致しているか確認してね。`;
-        cardImg.onerror = null;
-      };
+        const img = document.createElement("img");
+        img.src = BACK_IMAGE;
+        img.alt = "タロットカード裏面";
+        btn.appendChild(img);
 
-      cardImg.classList.toggle("reversed", isReversed);
-      cardImg.src = card.file;
-      cardImg.alt = card.name;
+        btn.addEventListener("click", () => selectCard(item));
+        btn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectCard(item);
+          }
+        });
 
-      cardTitle.textContent = card.name;
-      orientationBadge.style.display = "inline-block";
-      orientationBadge.textContent = isReversed ? "逆位置" : "正位置";
-      cardMeaning.textContent = isReversed ? card.reversed : card.upright;
+        deckGrid.appendChild(btn);
+      });
     }
 
-    drawBtn.addEventListener("click", drawCard);
-    backBtn.addEventListener("click", showBack);
-    showBack();
+    function selectCard(item) {
+      selectedCard = item.card;
+      selectedReversed = item.isReversed;
+      isFlipped = false;
+
+      flipCard.classList.remove("flipped");
+      resultPanel.classList.remove("visible");
+      tapHint.textContent = "カードをタップしてめくる";
+      fallbackNote.textContent = "";
+
+      frontImg.onerror = () => {
+        fallbackNote.textContent = `※ 画像「${selectedCard.file}」が読み込めませんでした。ファイル名を確認してね。`;
+        frontImg.onerror = null;
+      };
+      frontImg.classList.toggle("reversed", selectedReversed);
+      frontImg.src = selectedCard.file;
+      frontImg.alt = selectedCard.name;
+
+      resultTitle.textContent = selectedCard.name;
+      resultBadge.textContent = selectedReversed ? "逆位置" : "正位置";
+      resultBadge.classList.toggle("reversed", selectedReversed);
+      resultMeaning.textContent = selectedReversed ? selectedCard.reversed : selectedCard.upright;
+
+      overlay.classList.add("active");
+
+      // 少し間を置いて自動でめくる（待たずにタップしてめくることも可能）
+      setTimeout(() => {
+        if (!isFlipped && overlay.classList.contains("active")) {
+          revealCard();
+        }
+      }, 650);
+    }
+
+    function revealCard() {
+      if (isFlipped) return;
+      isFlipped = true;
+      flipCard.classList.add("flipped");
+      tapHint.textContent = "";
+      resultPanel.classList.add("visible");
+    }
+
+    function closeOverlay() {
+      overlay.classList.remove("active");
+      setTimeout(() => {
+        flipCard.classList.remove("flipped");
+        resultPanel.classList.remove("visible");
+      }, 300);
+    }
+
+    function shuffleDeck() {
+      deckGrid.classList.remove("shuffling");
+      void deckGrid.offsetWidth;
+      deckGrid.classList.add("shuffling");
+      setTimeout(() => {
+        currentDeck = buildShuffledDeck();
+        renderDeck();
+      }, 280);
+    }
+
+    flipScene.addEventListener("click", revealCard);
+    closeBtn.addEventListener("click", closeOverlay);
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) closeOverlay();
+    });
+    shuffleBtn.addEventListener("click", shuffleDeck);
+
+    // 初期化
+    currentDeck = buildShuffledDeck();
+    renderDeck();
   </script>
 </body>
 </html>
