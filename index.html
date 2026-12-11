@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ふじねこタロット</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --card-bg: #ffffff;
+      --ink: #1e1e1e;
+      --muted: #666666;
+      --line: #dddddd;
+      --accent: #2b2b2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+    }
+    .sub {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    button {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #ffffff;
+      color: var(--accent);
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .stage {
+      max-width: 420px;
+      margin: 0 auto 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .card-frame {
+      width: 240px;
+      aspect-ratio: 2 / 3.5;
+      margin: 0 auto 16px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #f0efe9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+    .card-frame img.reversed {
+      transform: rotate(180deg);
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .orientation {
+      display: inline-block;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #efefef;
+      margin-bottom: 10px;
+    }
+    .meaning {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      margin: 0;
+      text-align: left;
+    }
+    .fallback-note {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #a33;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h1>ふじねこタロット</h1>
+  <p class="sub">大アルカナ22枚</p>
+
+  <div class="controls">
+    <button id="drawBtn" type="button">1枚引く</button>
+    <button id="backBtn" class="secondary" type="button">裏面に戻す</button>
+  </div>
+
+  <div class="stage">
+    <div class="card-frame">
+      <img id="cardImg" src="back.jpeg" alt="タロットカード" />
+    </div>
+    <p id="cardTitle" class="card-title">カードを引いてね</p>
+    <div id="orientationBadge" class="orientation" style="display:none;"></div>
+    <p id="cardMeaning" class="meaning">ボタンを押すと大アルカナから1枚引かれます。正位置・逆位置もランダムで出ます。</p>
+    <p id="fallbackNote" class="fallback-note"></p>
+  </div>
+
+  <script>
+    const BACK_IMAGE = "back.jpeg";
+
+    const CARDS = [
+      { no: 0,  name: "0. 愚者",         file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。", reversed: "無計画、不注意、落ち着きのなさ。" },
+      { no: 1,  name: "1. 魔術師",       file: "01-magician.jpeg",         upright: "創造、スタート、手腕、可能性。", reversed: "迷い、空回り、準備不足。" },
+      { no: 2,  name: "2. 女教皇",       file: "02-high-priestess.png",    upright: "直感、知性、静けさ、内省。", reversed: "神経過敏、冷淡、表面的な判断。" },
+      { no: 3,  name: "3. 女帝",         file: "03-empress.jpeg",          upright: "豊かさ、愛情、育成、満たされる感覚。", reversed: "過保護、甘え、停滞。" },
+      { no: 4,  name: "4. 皇帝",         file: "04-emperor.jpeg",          upright: "安定、統率力、責任感、現実的な行動。", reversed: "頑固、支配的、空回り。" },
+      { no: 5,  name: "5. 法王",         file: "05-hierophant.jpeg",       upright: "助言、信頼、伝統、学び。", reversed: "形骸化、押し付け、疑念。" },
+      { no: 6,  name: "6. 恋人",         file: "06-lovers.jpeg",           upright: "選択、調和、ときめき、縁。", reversed: "優柔不断、すれ違い、迷い。" },
+      { no: 7,  name: "7. 戦車",         file: "07-chariot.jpeg",          upright: "前進、勝利、突破力、勢い。", reversed: "暴走、焦り、方向性のズレ。" },
+      { no: 8,  name: "8. 力",           file: "08-strength.jpeg",         upright: "内なる強さ、優しさ、粘り強さ。", reversed: "気力不足、弱気、焦燥。" },
+      { no: 9,  name: "9. 隠者",         file: "09-hermit.jpeg",           upright: "探求、ひとり時間、慎重さ、答えを探す。", reversed: "孤立、閉鎖的、考えすぎ。" },
+      { no: 10, name: "10. 運命の輪",    file: "10-wheel-of-fortune.jpeg", upright: "転機、チャンス、流れの変化、タイミング。", reversed: "タイミング悪化、停滞、予想外。" },
+      { no: 11, name: "11. 正義",        file: "11-justice.jpeg",          upright: "バランス、公平、判断、誠実さ。", reversed: "偏り、不均衡、決断の先延ばし。" },
+      { no: 12, name: "12. 吊るされた男", file: "12-hanged-man.jpeg",      upright: "視点の転換、待つ時間、受け入れること。", reversed: "報われない努力、身動きが取れない、執着。" },
+      { no: 13, name: "13. 死神",        file: "13-death.jpeg",            upright: "区切り、手放し、新しいサイクル。", reversed: "未練、変化への抵抗、引きずり。" },
+      { no: 14, name: "14. 節制",        file: "14-temperance.png",        upright: "調整、穏やかさ、自然体、融合。", reversed: "アンバランス、極端、ペース乱れ。" },
+      { no: 15, name: "15. 悪魔",        file: "15-devil.png",             upright: "執着、誘惑、抜け出しにくさ、欲望。", reversed: "解放、気づき、断ち切る力。" },
+      { no: 16, name: "16. 塔",          file: "16-tower.jpeg",            upright: "急展開、衝撃、価値観の崩壊と再構築。", reversed: "じわじわ来る変化、回避、恐れ。" },
+      { no: 17, name: "17. 星",          file: "17-star.png",              upright: "希望、ひらめき、癒やし、明るい見通し。", reversed: "悲観、理想が高すぎる、気落ち。" },
+      { no: 18, name: "18. 月",          file: "18-moon.png",              upright: "不安、曖昧さ、夢、心の揺れ。", reversed: "霧が晴れる、誤解が解ける、現実直視。" },
+      { no: 19, name: "19. 太陽",        file: "19-sun.png",               upright: "成功、元気、祝福、はっきりした答え。", reversed: "エネルギー切れ、照れ、少し曇り。" },
+      { no: 20, name: "20. 審判",        file: "20-judgment.png",          upright: "復活、目覚め、再評価、知らせ。", reversed: "後悔、決断できない、停滞。" },
+      { no: 21, name: "21. 世界",        file: "21-world.png",             upright: "完成、達成、一体感、ひと段落。", reversed: "あと一歩、未完、枠を広げる段階。" }
+    ];
+
+    const cardImg = document.getElementById("cardImg");
+    const cardTitle = document.getElementById("cardTitle");
+    const orientationBadge = document.getElementById("orientationBadge");
+    const cardMeaning = document.getElementById("cardMeaning");
+    const fallbackNote = document.getElementById("fallbackNote");
+    const drawBtn = document.getElementById("drawBtn");
+    const backBtn = document.getElementById("backBtn");
+
+    function showBack() {
+      cardImg.classList.remove("reversed");
+      cardImg.onerror = () => {
+        fallbackNote.textContent = `※ 裏面画像「${BACK_IMAGE}」が見つかりません。GitHubのファイル名（.jpeg か .jpg か）を確認してね。`;
+        cardImg.onerror = null;
+      };
+      cardImg.src = BACK_IMAGE;
+      cardImg.alt = "カード裏面";
+      cardTitle.textContent = "カードを引いてね";
+      orientationBadge.style.display = "none";
+      cardMeaning.textContent = "「1枚引く」を押すと、大アルカナから1枚引かれます。";
+      fallbackNote.textContent = "";
+    }
+
+    function drawCard() {
+      const idx = Math.floor(Math.random() * CARDS.length);
+      const card = CARDS[idx];
+      const isReversed = Math.random() < 0.5;
+
+      fallbackNote.textContent = "";
+      cardImg.onerror = () => {
+        fallbackNote.textContent = `※ 画像「${card.file}」が見つかりません。拡張子（.jpeg / .jpg / .png）がGitHub上のファイル名と一致しているか確認してね。`;
+        cardImg.onerror = null;
+      };
+
+      cardImg.classList.toggle("reversed", isReversed);
+      cardImg.src = card.file;
+      cardImg.alt = card.name;
+
+      cardTitle.textContent = card.name;
+      orientationBadge.style.display = "inline-block";
+      orientationBadge.textContent = isReversed ? "逆位置" : "正位置";
+      cardMeaning.textContent = isReversed ? card.reversed : card.upright;
+    }
+
+    drawBtn.addEventListener("click", drawCard);
+    backBtn.addEventListener("click", showBack);
+    showBack();
+  </script>
+</body>
+</html>
