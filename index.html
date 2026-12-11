@@ -4,6 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ふじねこタロット</title>
+
+  <!-- ブラウザタブのアイコン（ファビコン） -->
+  <link rel="icon" type="image/jpeg" href="IMG_9229.jpeg" />
+  <link rel="shortcut icon" type="image/jpeg" href="IMG_9229.jpeg" />
+
+  <!-- iPhone / iPad ホーム画面追加用アイコン -->
+  <link rel="apple-touch-icon" sizes="180x180" href="IMG_9229.jpeg" />
+
+  <!-- Webアプリ表示用設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ふじねこタロット" />
+  <meta name="theme-color" content="#090b16" />
+  <link rel="manifest" href="manifest.json" />
+
   <style>
     :root {
       --bg-top: #090b16;
@@ -346,7 +361,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img id="modalBackImg" src="back.jpeg?v=11" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=12" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -369,7 +384,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg?v=11";
+    const BACK_IMAGE = "back.jpeg?v=12";
 
     const CAT_ADVICES = [
       "窓の外を見て深く息を吸うにゃ。景色を少し変えるだけで、頭の中のモヤモヤも風と一緒に飛んでいくにゃ！",
@@ -456,7 +471,7 @@
         reversed: [
           "人に合わせすぎたり、頑張りすぎてヘトヘトになったりしやすい日だにゃ。抱え込みすぎて苦しいときは、『ここまでで十分』と線を引き、自分のペースを取り戻すことが一番の解決策になるよ。",
           "気分の波が出やすく、つい甘いものや衝動買いに走りやすい日だにゃ。生活や気持ちの乱れによる悩みは、自分を責めるのではなく『今はエネルギー補給中なんだな』と認めて早めに休むと整っていくにゃ。",
-          "相手を心配するあまり世話を焼きすぎたり、逆に甘えすぎて依存的になったりしやすい日だにゃ。距離感に悩むときは、お互いの領域を尊重して少し一人の時間を持つと、ちょうどいいバランスに戻るよ。"
+          "相手を心配するあまり世話を焼きすぎたり、逆に甘えすぎて依存になったりしやすい日だにゃ。距離感に悩むときは、お互いの領域を尊重して少し一人の時間を持つと、ちょうどいいバランスに戻るよ。"
         ]
       },
       {
@@ -530,7 +545,7 @@
         ],
         reversed: [
           "気力が落ちて弱気になったり、逆に焦って自分を責めたりしやすい日だにゃ。つらい悩みがあるときは、まず『よくやってるよ』と自分を労わり、小さなできたことをひとつ数えるところから始めてみてね。",
-          "我慢を溜め込みすぎて、ふとした瞬間に感情が爆発しやすい日だにゃ。ストレスによる悩みがあるときは、限界が来る前にこまめにガス抜きをしたり、嫌なことは優しく断ったりすると心が守られるにゃ。",
+          "我慢を溜め込みすぎて、ふとした瞬間に感情が爆発しやすい日だにゃ。ストレスによる悩みがあるときは、限界が来る前にこまめにガス抜きしたり、嫌なことは優しく断ったりすると心が守られるにゃ。",
           "自信を失って『自分には無理かも』と諦めモードになりやすい日だにゃ。壁にぶつかっている悩みは、一度に全部解決しようとせず『今日は1ミリだけ進めば大成功』とハードルを下げると楽になるよ。"
         ]
       },
