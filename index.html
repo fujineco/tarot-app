@@ -120,7 +120,7 @@
       }
     }
 
-    /* 画像比率(2:3)にピッタリ合わせて角丸を切り抜く */
+    /* 画像比率(2:3)にピッタリ合わせて角丸を切り抜く（外側は黒系） */
     .deck-card {
       position: relative;
       aspect-ratio: 2 / 3;
@@ -128,7 +128,7 @@
       overflow: hidden;
       -webkit-mask-image: -webkit-radial-gradient(white, black);
       cursor: pointer;
-      background: #ffffff;
+      background: #070912;
       box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
       will-change: transform;
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
@@ -153,7 +153,7 @@
       0%   { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
       20%  { transform: translate(calc(var(--tx) + var(--jit-x1)), calc(var(--ty) + var(--jit-y1))) rotate(calc(var(--rot) + 7deg)) scale(1.08); }
       45%  { transform: translate(calc(var(--tx) + var(--jit-x2)), calc(var(--ty) + var(--jit-y2))) rotate(calc(var(--rot) - 8deg)) scale(1.04); }
-      70%  { transform: translate(calc(var(--tx) + var(--jit-x1) * -0.8), calc(var(--ty) + var(--jit-y1) * -0.8))) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
+      70%  { transform: translate(calc(var(--tx) + var(--jit-x1) * -0.8), calc(var(--ty) + var(--jit-y1) * -0.8)) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
       100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
     }
 
@@ -222,7 +222,7 @@
       overflow: hidden;
       -webkit-mask-image: -webkit-radial-gradient(white, black);
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.92), 0 0 22px rgba(212, 175, 55, 0.25);
-      background: #ffffff;
+      background: #070912;
     }
 
     .card-face img {
@@ -326,7 +326,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img id="modalBackImg" src="back.jpeg?v=6" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=7" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -345,7 +345,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg?v=6";
+    const BACK_IMAGE = "back.jpeg?v=7";
 
     const CARDS = [
       { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
