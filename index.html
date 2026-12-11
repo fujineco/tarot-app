@@ -120,7 +120,6 @@
       }
     }
 
-    /* 画像比率(2:3)にピッタリ合わせて角丸を切り抜く（外側は黒系） */
     .deck-card {
       position: relative;
       aspect-ratio: 2 / 3;
@@ -146,6 +145,8 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
+      mix-blend-mode: darken;
+      filter: contrast(1.06) brightness(0.95);
     }
 
     /* 1箇所に集まった山札で切り混ぜる動き */
@@ -153,7 +154,7 @@
       0%   { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
       20%  { transform: translate(calc(var(--tx) + var(--jit-x1)), calc(var(--ty) + var(--jit-y1))) rotate(calc(var(--rot) + 7deg)) scale(1.08); }
       45%  { transform: translate(calc(var(--tx) + var(--jit-x2)), calc(var(--ty) + var(--jit-y2))) rotate(calc(var(--rot) - 8deg)) scale(1.04); }
-      70%  { transform: translate(calc(var(--tx) + var(--jit-x1) * -0.8), calc(var(--ty) + var(--jit-y1) * -0.8)) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
+      70%  { transform: translate(calc(var(--tx) + var(--jit-x1) * -0.8), calc(var(--ty) + var(--jit-y1) * -0.8))) rotate(calc(var(--rot) + 5deg)) scale(1.07); }
       100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(1.06); }
     }
 
@@ -230,6 +231,8 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      mix-blend-mode: darken;
+      filter: contrast(1.06) brightness(0.95);
     }
 
     .card-front {
@@ -326,7 +329,7 @@
       <div id="flipScene" class="flip-scene">
         <div id="flipCard" class="flip-card">
           <div class="card-face card-back">
-            <img id="modalBackImg" src="back.jpeg?v=7" alt="カード裏面" />
+            <img id="modalBackImg" src="back.jpeg?v=8" alt="カード裏面" />
           </div>
           <div class="card-face card-front">
             <img id="frontImg" src="" alt="選ばれたタロットカード" />
@@ -345,7 +348,7 @@
   </div>
 
   <script>
-    const BACK_IMAGE = "back.jpeg?v=7";
+    const BACK_IMAGE = "back.jpeg?v=8";
 
     const CARDS = [
       { no: 0,  name: "0. 愚者",          file: "00-fool.jpeg",             upright: "自由、はじまり、純粋さ、未知への一歩。常識にとらわれず軽やかに踏み出すときです。", reversed: "無計画、不注意、落ち着きのなさ。足元を一度確かめてから進むと安心です。" },
